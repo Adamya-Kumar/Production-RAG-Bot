@@ -6,6 +6,12 @@ This app is built with Streamlit and LangChain, with support for multiple LLM pr
 
 ---
 
+## 🧪 Demo
+
+![demo-gif](./assets/demo.gif)
+
+---
+
 ## 🚀 What I Built
 
 - Multi-PDF upload and text extraction

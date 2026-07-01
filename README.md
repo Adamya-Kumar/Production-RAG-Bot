@@ -1,169 +1,162 @@
 # RAG PDFBot
 
-This project is a **production-style, modular rebuild** of [rag-bot-basic](https://github.com/Adamya-Kumar/Production-RAG-Bot.git) — a Retrieval-Augmented Generation (RAG) chatbot that lets you upload and chat with multiple PDFs.
+I built this project as a modular, production-ready Retrieval-Augmented Generation (RAG) chatbot that lets users upload multiple PDFs and chat with the content.
 
-> **What’s different in this version?**
-> We’ve restructured everything to reflect how you'd build a scalable real-world RAG app. The UI and logic remain familiar, but the under-the-hood design is completely revamped.
-
----
-
-## 🔄 What Changed from `rag-bot-basic`
-
-| Area | Old Project | This Project |
-|------|-------------|--------------|
-| **Modularity** | All logic in a single file | ✅ Split into logical modules: `chat`, `sidebar`, `vectorstore`, `llm`, `pdf_handler`, etc. |
-| **PDF Parsing** | `PyPDF2` | ✅ Switched to `pypdf` (more modern & maintained) |
-| **Chain Logic** | `load_qa_chain` | ✅ Now uses `RetrievalChain` with `stuff_documents_chain` |
-| **Vector Store** | FAISS | ✅ Now uses ChromaDB (with inspection support) |
-| **Component Rendering** | Conditional rendering | ✅ All components rendered but disabled until their dependencies are met |
-| **Prompt Design** | Static QA prompt | ✅ Custom LangChain prompt template with system/human roles |
-| **UI Features** | Same core UI | ✅ Added live vectorstore inspector for developers (`developer_mode.py`) |
-| **Error Handling** | Minimal | ✅ Improved error handling and edge case feedback |
+This app is built with Streamlit and LangChain, with support for multiple LLM providers and a local Chroma vector database.
 
 ---
 
-## 🧪 How It Looks
+## 🚀 What I Built
 
-### Demo
-
-![demo-gif](/assets/rag-bot-chroma.gif)
-
-### UI
-
-![ui-screenshot](/assets/screenshot-5.png)
-
----
-
-## 🏗️ Architecture
-
-![architecture](/assets/rag-bot-chroma-architecture.png)
+- Multi-PDF upload and text extraction
+- Document chunking and embeddings
+- Persistent local vector store with ChromaDB
+- Retrieval-augmented QA using LangChain
+- Support for Groq and Google Gemini LLMs
+- Streamlit UI with sidebar controls and chat history
+- Downloadable chat history export
+- Developer vectorstore inspector for debugging
 
 ---
 
-## 🚀 Features
+## ✨ Features
 
-- 🔌 **Choose Groq or Gemini LLMs**
-- 📚 **Upload multiple PDFs**
-- 💬 **Chat interface powered by LangChain retrieval chains**
-- 🧠 **Contextual embeddings with HuggingFace or Google models**
-- 🧹 **Utilities panel: Reset, Clear, Undo**
-- 📥 **Downloadable chat history**
-- 🧪 **ChromaDB Developer Mode for inspecting embeddings**
+- `Groq` and `Gemini` model provider support
+- PDF parsing using `pypdf`
+- Embeddings using:
+  - `sentence-transformers/all-MiniLM-L12-v2` for Groq
+  - `Google Generative AI Embeddings` for Gemini
+- Vector DB: `ChromaDB`
+- Retrieval chain built with LangChain
+- Modular code structure under `utils/`
+- Chat session state management in Streamlit
+- Automatic vectorstore reuse and append-on-upload
+- Clear, reset, undo controls
+- Local data persistence in `data/<provider>_vector_store.chroma`
 
 ---
 
-<details>
-  <summary>🛠️ Tech Stack</summary>
+## 🧠 LLMs & Providers
 
-- **UI**: Streamlit
-- **LLMs**: Groq & Gemini via LangChain
-- **Vector DB**: ChromaDB (was FAISS in old version)
-- **Embeddings**: HuggingFace & Google GenAI
-- **PDF Parsing**: PyPDF
-- **Orchestration**: LangChain Retrieval Chain
+- **Groq**
+  - Uses `langchain-groq`
+  - Model options:
+    - `llama-3.1-8b-instant`
+    - `llama3-70b-8192`
 
-</details>
+- **Gemini**
+  - Uses `langchain-google-genai`
+  - Model options:
+    - `gemini-2.0-flash`
+    - `gemini-2.5-flash`
+
+---
+
+## 🗄️ Database / Vector Storage
+
+- Vector DB: `ChromaDB`
+- Storage is persisted locally under `data/`
+- `utils/vectorstore_handler.py`:
+  - builds embeddings
+  - loads existing vector store if present
+  - appends new PDF text chunks when files are uploaded again
+
+---
+
+## 🛠️ Project Structure
+
+```
+.
+├── app.py
+├── requirements.txt
+├── README.md
+├── .env
+├── data/
+├── assets/
+└── utils/
+    ├── chat_handler.py
+    ├── sidebar_handler.py
+    ├── llm_handler.py
+    ├── vectorstore_handler.py
+    ├── pdf_handler.py
+    ├── config.py
+    └── developer_mode.py
+```
+
+- `app.py` — main Streamlit application
+- `utils/chat_handler.py` — chat flow, response display, downloads
+- `utils/sidebar_handler.py` — model selection and PDF upload UI
+- `utils/llm_handler.py` — LangChain chain builder
+- `utils/vectorstore_handler.py` — embedding + Chroma logic
+- `utils/pdf_handler.py` — PDF text extraction and chunking
+- `utils/config.py` — environment variables and model metadata
+- `utils/developer_mode.py` — inspector for Chroma vectorstore
 
 ---
 
 ## 📦 Installation
 
 ```bash
-git clone https://github.com/Zlash65/rag-bot-chroma.git
-cd rag-bot-chroma
-
-python3 -m venv venv
-source venv/bin/activate
-
-pip3 install -r requirements.txt
+git clone <your-repo-url>
+cd rag-bot-chroma-main
+python -m venv .venv
+.venv/Scripts/activate      # Windows
+# or source .venv/bin/activate on macOS/Linux
+pip install -r requirements.txt
 ```
 
 ---
 
-## 🔐 API Keys Required
+## 🔐 Required API Keys
 
-- **Groq API key** from [console.groq.com](https://console.groq.com/)
-- **Google Gemini API key** from [ai.google.dev](https://ai.google.dev/)
-
-Create a `.env` file:
+Create a `.env` file with:
 
 ```env
 GROQ_API_KEY=your-groq-key
 GOOGLE_API_KEY=your-google-key
 ```
 
+The project reads these keys in `utils/config.py` through `dotenv`.
+
 ---
 
-## ▶️ How to Use
+## ▶️ Run Locally
 
 ```bash
 streamlit run app.py
 ```
 
-1. Choose your **model provider** (Groq or Gemini)
-2. Pick a **model**
-3. Upload **PDFs**
-4. Click **Submit**
-5. Ask anything!
+Then:
+1. Choose a model provider
+2. Pick a model
+3. Upload PDFs
+4. Submit and ask questions
 
 ---
 
-<details>
-  <summary>📁 Project Structure</summary>
+## 💡 Notes
 
-```
-.
-├── app.py                        # Main app logic
-├── utils/
-│   ├── chat_handler.py          # Handles chat, input, history, downloads
-│   ├── sidebar_handler.py       # Handles sidebar config, upload, utilities
-│   ├── llm_handler.py           # LLM and chain setup
-│   ├── vectorstore_handler.py   # Embedding + Chroma vectorstore logic
-│   ├── pdf_handler.py           # PDF parsing and chunking
-│   ├── config.py                # API keys and model metadata
-│   └── developer_mode.py        # Inspector for vectorstore queries
-├── data/                        # Local vectorstore (Chroma) (not committed)
-├── assets/                      # GIFs and images for README
-├── .env                         # API keys (not committed)
-└── requirements.txt
-```
-</details>
+- This is a Streamlit app, so it should be run with `streamlit run app.py`
+- `uvicorn app:app --reload` is not the correct command for this repo
+- Keep secrets out of source control; use `.env` locally or Streamlit secrets in deployment
 
 ---
 
-## 🧼 Tools Panel
+## 📌 Tech Stack
 
-| Button | Function |
-|----------|--------|
-| 🔄 Reset | Clears session state and reruns app |
-| 🧹 Clear Chat | Clears chat + PDF submission |
-| ↩️ Undo | Removes last question/response |
-
----
-
-## 📦 Download Chat History
-
-Chat history is saved in the session state and can be exported as a CSV with the following columns:
-
-| Question | Answer | Model Provider | Model Name | PDF File | Timestamp |
-|----------|--------|----------------|------------|---------------------|-----------|
-| What is this PDF about? | This PDF explains... | Groq | llama3-70b-8192 | file1.pdf, file2.pdf | 2025-07-03 21:00:00 |
+- UI: `Streamlit`
+- Orchestration: `LangChain`
+- Vector DB: `ChromaDB`
+- Embeddings: `HuggingFace` + `Google Generative AI`
+- PDFs: `pypdf`
+- LLM Providers: `Groq`, `Google Gemini`
 
 ---
 
-## 🙏 Acknowledgements
+## ✅ What This Project Shows
 
-- [LangChain](https://www.langchain.com/)
-- [Streamlit](https://streamlit.io/)
-- [Groq](https://console.groq.com/)
-- [Google Gemini](https://ai.google.dev/)
-- [Chroma](https://docs.trychroma.com/)
-
----
-
-## 🧠 Looking for the simpler version?
-
-Check out the original repo here:  
-👉 [rag-bot-basic](https://github.com/Adamya-Kumar/Production-RAG-Bot.git)
-
-Great for understanding the fundamentals before jumping into modularization.
+- A clean, modular RAG architecture
+- Real LLM provider support
+- Local document storage + persistent retrieval
+- Fast PDF-to-chat workflow
+- Developer-friendly inspection and debugging tools
